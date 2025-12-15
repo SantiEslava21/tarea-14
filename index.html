@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.3.0/build/global/luxon.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 28px;
+        }
+
+        .description {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .date-input-container {
+            position: relative;
+        }
+
+        .date-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .date-input:focus {
+            border-color: #6a11cb;
+            outline: none;
+        }
+
+        .calendar-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6a11cb;
+            cursor: pointer;
+        }
+
+        .datepicker {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            z-index: 10;
+            display: none;
+        }
+
+        .datepicker-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .datepicker-header button {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #6a11cb;
+            padding: 5px;
+        }
+
+        .datepicker-header span {
+            font-weight: 600;
+        }
+
+        .datepicker-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            margin-bottom: 10px;
+        }
+
+        .datepicker-weekdays div {
+            text-align: center;
+            font-weight: 600;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .datepicker-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .datepicker-days div {
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .datepicker-days div:hover {
+            background-color: #f0f0f0;
+        }
+
+        .datepicker-days .selected {
+            background-color: #6a11cb;
+            color: white;
+        }
+
+        .datepicker-days .other-month {
+            color: #ccc;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.4);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        .age-display {
+            font-size: 32px;
+            font-weight: 700;
+            color: #6a11cb;
+            margin: 10px 0;
+        }
+
+        .age-details {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .age-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            width: 30%;
+        }
+
+        .age-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2575fc;
+        }
+
+        .age-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            margin-top: 10px;
+            font-size: 14px;
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .age-details {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .age-box {
+                width: 80%;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Age Calculator</h1>
+        <p class="description">Enter your date of birth to calculate your exact age in years, months, and days.</p>
+        
+        <div class="form-group">
+            <label for="birthdate">Enter your birth date:</label>
+            <div class="date-input-container">
+                <input type="text" id="birthdate" class="date-input" placeholder="DD/MM/YYYY" readonly>
+                <i class="fas fa-calendar-alt calendar-icon" id="calendar-icon"></i>
+                
+                <div class="datepicker" id="datepicker">
+                    <div class="datepicker-header">
+                        <button id="prev-month"><i class="fas fa-chevron-left"></i></button>
+                        <span id="current-month-year">November 2023</span>
+                        <button id="next-month"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="datepicker-weekdays">
+                        <div>Su</div>
+                        <div>Mo</div>
+                        <div>Tu</div>
+                        <div>We</div>
+                        <div>Th</div>
+                        <div>Fr</div>
+                        <div>Sa</div>
+                    </div>
+                    <div class="datepicker-days" id="datepicker-days">
+                        <!-- Days will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            <div class="error-message" id="error-message">Please enter a valid date</div>
+        </div>
+        
+        <button class="calculate-btn" id="calculate-btn">Calculate Age</button>
+        
+        <div class="result" id="result">
+            <h2>Your Age</h2>
+            <div class="age-display" id="age-display">21 years 10 months</div>
+            <div class="age-details">
+                <div class="age-box">
+                    <div class="age-value" id="years">21</div>
+                    <div class="age-label">Years</div>
+                </div>
+                <div class="age-box">
+                    <div class="age-value" id="months">10</div>
+                    <div class="age-label">Months</div>
+                </div>
+                <div class="age-box">
+                    <div class="age-value" id="days">15</div>
+                    <div class="age-label">Days</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const DateTime = luxon.DateTime;
+            
+            // DOM Elements
+            const birthdateInput = document.getElementById('birthdate');
+            const calendarIcon = document.getElementById('calendar-icon');
+            const datepicker = document.getElementById('datepicker');
+            const datepickerDays = document.getElementById('datepicker-days');
+            const currentMonthYear = document.getElementById('current-month-year');
+            const prevMonthBtn = document.getElementById('prev-month');
+            const nextMonthBtn = document.getElementById('next-month');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const result = document.getElementById('result');
+            const ageDisplay = document.getElementById('age-display');
+            const yearsElement = document.getElementById('years');
+            const monthsElement = document.getElementById('months');
+            const daysElement = document.getElementById('days');
+            const errorMessage = document.getElementById('error-message');
+            
+            // Datepicker state
+            let currentDate = DateTime.now();
+            let selectedDate = null;
+            
+            // Initialize datepicker
+            function initDatepicker() {
+                renderCalendar(currentDate);
+                
+                // Event listeners
+                calendarIcon.addEventListener('click', toggleDatepicker);
+                birthdateInput.addEventListener('click', toggleDatepicker);
+                prevMonthBtn.addEventListener('click', showPrevMonth);
+                nextMonthBtn.addEventListener('click', showNextMonth);
+                
+                // Close datepicker when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!datepicker.contains(e.target) && 
+                        e.target !== birthdateInput && 
+                        e.target !== calendarIcon) {
+                        datepicker.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Toggle datepicker visibility
+            function toggleDatepicker() {
+                datepicker.style.display = datepicker.style.display === 'block' ? 'none' : 'block';
+            }
+            
+            // Show previous month
+            function showPrevMonth() {
+                currentDate = currentDate.minus({ months: 1 });
+                renderCalendar(currentDate);
+            }
+            
+            // Show next month
+            function showNextMonth() {
+                currentDate = currentDate.plus({ months: 1 });
+                renderCalendar(currentDate);
+            }
+            
+            // Render calendar for the given month
+            function renderCalendar(date) {
+                currentMonthYear.textContent = date.toFormat('MMMM yyyy');
+                
+                // Clear previous days
+                datepickerDays.innerHTML = '';
+                
+                // Get first day of the month and number of days
+                const firstDay = date.startOf('month');
+                const daysInMonth = date.daysInMonth;
+                
+                // Calculate the day of the week for the first day (0 = Sunday, 6 = Saturday)
+                let startingDay = firstDay.weekday % 7;
+                
+                // Add empty cells for days before the first day of the month
+                for (let i = 0; i < startingDay; i++) {
+                    const emptyDay = document.createElement('div');
+                    emptyDay.classList.add('other-month');
+                    datepickerDays.appendChild(emptyDay);
+                }
+                
+                // Add days of the month
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dayElement = document.createElement('div');
+                    dayElement.textContent = day;
+                    
+                    // Check if this day is selected
+                    if (selectedDate && 
+                        selectedDate.hasSame(date.set({ day: day }), 'day')) {
+                        dayElement.classList.add('selected');
+                    }
+                    
+                    // Add click event
+                    dayElement.addEventListener('click', function() {
+                        selectDate(date.set({ day: day }));
+                    });
+                    
+                    datepickerDays.appendChild(dayElement);
+                }
+            }
+            
+            // Select a date
+            function selectDate(date) {
+                selectedDate = date;
+                birthdateInput.value = date.toFormat('dd/MM/yyyy');
+                datepicker.style.display = 'none';
+                errorMessage.style.display = 'none';
+                renderCalendar(currentDate);
+            }
+            
+            // Calculate age
+            function calculateAge() {
+                if (!selectedDate) {
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+                
+                const now = DateTime.now();
+                const diff = now.diff(selectedDate, ['years', 'months', 'days']).toObject();
+                
+                const years = Math.floor(diff.years);
+                const months = Math.floor(diff.months);
+                const days = Math.floor(diff.days);
+                
+                // Update display
+                ageDisplay.textContent = `${years} years ${months} months ${days} days`;
+                yearsElement.textContent = years;
+                monthsElement.textContent = months;
+                daysElement.textContent = days;
+                
+                // Show result
+                result.style.display = 'block';
+            }
+            
+            // Event listener for calculate button
+            calculateBtn.addEventListener('click', calculateAge);
+            
+            // Initialize the application
+            initDatepicker();
+        });
+    </script>
+</body>
+</html>
